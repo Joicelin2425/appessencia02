@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Essência App | Final Premium</title>
+    
+    <!-- Fontes e Ícones -->
+    <link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        :root {
+            --azul: #4682b4;
+            --azul-claro: #f0f7ff;
+            --amarelo: #fdbd10;
+            --laranja: #fb8500;
+            --branco: #ffffff;
+            --texto: #2c3e50;
+            --cinza: #f8f9fa;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Comfortaa', cursive;
+            background-color: var(--azul-claro);
+            color: var(--texto);
+            height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+
+        /* Moldura do Telemóvel */
+        #app-container {
+            width: 100%; max-width: 380px; height: 92vh;
+            background: white; border-radius: 45px;
+            position: relative; box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+            overflow: hidden; border: 8px solid #333;
+        }
+
+        /* Ecrãs */
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: calc(100% - 70px);
+            padding: 25px; display: none; flex-direction: column;
+            background: white; overflow-y: auto; padding-bottom: 40px;
+        }
+
+        /* Ecrãs que não têm menu em baixo (Login, Sucesso) */
+        .full-screen { height: 100% !important; }
+
+        .active { display: flex !important; z-index: 10; }
+
+        /* NAVEGAÇÃO INFERIOR */
+        #bottom-nav {
+            position: absolute; bottom: 0; width: 100%; height: 70px;
+            background: white; display: none; justify-content: space-around;
+            align-items: center; border-top: 1px solid #eee; z-index: 100;
+        }
+        .nav-item { color: #ccc; cursor: pointer; text-align: center; transition: 0.3s; }
+        .nav-item.active { color: var(--azul); }
+        .nav-item i { font-size: 1.4rem; display: block; }
+        .nav-item span { font-size: 0.6rem; font-weight: bold; text-transform: uppercase; }
+
+        /* BOLINHAS DECORATIVAS */
+        .dot { position: absolute; border-radius: 50%; z-index: 0; pointer-events: none; opacity: 0.2; }
+        .dot-yellow { background: var(--amarelo); }
+        .dot-blue { background: var(--azul); }
+        .dot-orange { background: var(--laranja); }
+
+        h2 { font-family: 'Sniglet', cursive; color: var(--azul); text-align: center; margin-bottom: 15px; }
+        
+        .btn { 
+            width: 100%; padding: 16px; border-radius: 50px; border: none; 
+            background: var(--azul); color: white; font-family: 'Sniglet', cursive; 
+            font-size: 1.1rem; cursor: pointer; margin-bottom: 12px; transition: 0.3s;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn-secondary { background: var(--amarelo); }
+        .btn-help { background: var(--laranja); }
+
+        /* INPUTS */
+        input, textarea, select { 
+            width: 100%; padding: 15px; margin-bottom: 15px; border-radius: 15px; 
+            border: 1px solid #eee; font-family: 'Comfortaa', cursive; outline: none;
+        }
+
+        /* GALERIA */
+        .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .photo-item { border-radius: 15px; overflow: hidden; height: 110px; border: 3px solid transparent; position: relative; }
+        .photo-item.selected { border-color: var(--azul); }
+        .photo-item img { width: 100%; height: 100%; object-fit: cover; }
+        .check-badge { position: absolute; top: 5px; right: 5px; background: var(--azul); color: white; border-radius: 50%; width: 20px; height: 20px; display: none; align-items: center; justify-content: center; font-size: 0.6rem; }
+        .selected .check-badge { display: flex; }
+
+        /* LISTAS DE PERFIL */
+        .menu-list-item { padding: 15px 0; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .menu-list-item i { color: var(--azul); }
+
+        @keyframes bounceMascot { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        .mascote-img { animation: bounceMascot 2.5s infinite ease-in-out; }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <!-- 1. LOGIN -->
+        <div id="screen-login" class="screen full-screen active" style="justify-content: center; align-items: center;">
+            <div class="dot dot-yellow" style="width: 150px; height: 150px; top: -50px; right: -50px;"></div>
+            <div class="dot dot-blue" style="width: 100px; height: 100px; bottom: 10%; left: -30px;"></div>
+            
+            <img src="logo.png" style="width: 200px; margin-bottom: 20px; mix-blend-mode: multiply;">
+            <h2>Olá, Família!</h2>
+            <input type="email" placeholder="Email" id="login-email">
+            <input type="password" placeholder="Senha" id="login-pass">
+            <button class="btn" onclick="login()">ENTRAR</button>
+            <img src="mascoteessenciajoi.png" class="mascote-img" style="width: 80px; margin-top: 20px;">
+        </div>
+
+        <!-- 2. HOME -->
+        <div id="screen-home" class="screen">
+            <div class="dot dot-blue" style="width: 80px; height: 80px; top: 20px; right: 20px;"></div>
+            <div class="dot dot-orange" style="width: 60px; height: 60px; top: 150px; left: -20px;"></div>
+            
+            <h2 style="text-align: left; font-size: 1.6rem;">Olá, Vanessa! 👋</h2>
+            <p style="margin-bottom: 25px; opacity: 0.7;">Bem-vinda à sua Essência.</p>
+            
+            <div style="background: var(--azul-claro); padding: 20px; border-radius: 25px; margin-bottom: 20px; border: 2px dashed var(--azul);">
+                <h3 style="font-family: 'Sniglet'; color: var(--azul); font-size: 1rem;">Próxima Sessão</h3>
+                <p style="font-size: 0.8rem; margin: 5px 0;">Sessão Família • Parque das Nações</p>
+                <p style="font-size: 0.7rem; font-weight: bold; color: var(--laranja);"><i class="far fa-calendar-alt"></i> 15 de Abril, às 16:30</p>
+            </div>
+
+            <button class="btn" onclick="showScreen('screen-about')">A NOSSA ESSÊNCIA</button>
+            <button class="btn btn-secondary" onclick="showScreen('screen-agendar')">AGENDAR NOVO</button>
+            
+            <h3 style="font-family: 'Sniglet'; margin: 20px 0 10px;">Destaque da Galeria</h3>
+            <img src="DSCF9363.JPG" style="width: 100%; height: 150px; object-fit: cover; border-radius: 20px;" onclick="showNavScreen('nav-gallery')">
+        </div>
+
+        <!-- 3. QUEM SOMOS -->
+        <div id="screen-about" class="screen">
+            <div class="dot dot-yellow" style="width: 100px; height: 100px; top: 40%; right: -30px;"></div>
+            <div style="display: flex; align-items: center; margin-bottom: 20px;">
+                <i class="fas fa-chevron-left" onclick="showNavScreen('nav-home')" style="cursor:pointer; color: var(--azul);"></i>
+                <h2 style="flex:1; margin: 0;">Nossa História</h2>
+            </div>
+            <img src="DSCF9670.JPG" style="width: 100%; height: 200px; object-fit: cover; border-radius: 25px; margin-bottom: 15px;">
+            <p style="font-size: 0.85rem; margin-bottom: 15px;">Na <b>Essência</b>, o nosso foco não são as poses perfeitas. Trabalhamos para captar a alma de cada família.</p>
+            <p style="font-size: 0.85rem; border-left: 4px solid var(--amarelo); padding-left: 15px; font-style: italic; color: var(--azul); margin-bottom: 20px;">
+                "Fotografamos o invisível: o carinho, o cheiro do bebé e a cumplicidade."
+            </p>
+            <button class="btn btn-secondary" onclick="showScreen('screen-agendar')">QUERO AGENDAR!</button>
+        </div>
+
+        <!-- 4. AGENDAR -->
+        <div id="screen-agendar" class="screen">
+            <div class="dot dot-blue" style="width: 60px; height: 60px; bottom: 100px; right: 10px;"></div>
+            <div style="display: flex; align-items: center; margin-bottom: 20px;">
+                <i class="fas fa-chevron-left" onclick="showNavScreen('nav-home')" style="cursor:pointer; color: var(--azul);"></i>
+                <h2 style="flex:1; margin: 0;">Nova Sessão</h2>
+            </div>
+            <select><option>Sessão Newborn</option><option>Sessão Família</option><option>Sessão Crianças</option></select>
+            <input type="date">
+            <textarea rows="4" placeholder="Que história quer contar nesta sessão?"></textarea>
+            <button class="btn" onclick="showScreen('screen-success')">SOLICITAR AGENDAMENTO</button>
+        </div>
+
+        <!-- 5. SUCESSO AGENDAMENTO -->
+        <div id="screen-success" class="screen full-screen" style="justify-content:center; align-items:center;">
+            <i class="fas fa-check-circle" style="font-size: 5rem; color: #2ecc71; margin-bottom: 15px;"></i>
+            <h2>Pedido Recebido!</h2>
+            <p style="text-align:center; font-size: 0.9rem; padding: 0 20px;">A Joicelina Pedro entrará em contacto para confirmar os detalhes.</p>
+            <img src="mascoteessenciajoi.png" style="width: 100px; margin: 30px 0;">
+            <button class="btn" onclick="showNavScreen('nav-home')">VOLTAR AO INÍCIO</button>
+        </div>
+
+        <!-- 6. GALERIA -->
+        <div id="screen-gallery" class="screen">
+            <div class="dot dot-yellow" style="width: 70px; height: 70px; top: 10px; left: -20px;"></div>
+            <h2>Suas Memórias</h2>
+            <div class="gallery-grid">
+                <div class="photo-item" onclick="this.classList.toggle('selected')"><img src="PHOT9545.JPG"><div class="check-badge"><i class="fas fa-check"></i></div></div>
+                <div class="photo-item" onclick="this.classList.toggle('selected')"><img src="DSCF9315.JPG"><div class="check-badge"><i class="fas fa-check"></i></div></div>
+                <div class="photo-item" onclick="this.classList.toggle('selected')"><img src="PHOT9366.JPG"><div class="check-badge"><i class="fas fa-check"></i></div></div>
+                <div class="photo-item" onclick="this.classList.toggle('selected')"><img src="DSCF9363.JPG"><div class="check-badge"><i class="fas fa-check"></i></div></div>
+                <div class="photo-item" onclick="this.classList.toggle('selected')"><img src="PHOT9345.JPG"><div class="check-badge"><i class="fas fa-check"></i></div></div>
+                <div class="photo-item" onclick="this.classList.toggle('selected')"><img src="PHOT9372.JPG"><div class="check-badge"><i class="fas fa-check"></i></div></div>
+            </div>
+            <button class="btn btn-secondary" style="margin-top: 20px;"><i class="fas fa-download"></i> TRANSFERIR</button>
+        </div>
+
+        <!-- 7. PERFIL -->
+        <div id="screen-profile" class="screen">
+            <div class="dot dot-orange" style="width: 120px; height: 120px; top: -40px; right: -40px;"></div>
+            <div style="text-align: center; margin-bottom: 30px;">
+                <img src="DSCF9494.JPG" style="width: 90px; height: 90px; border-radius: 50%; border: 4px solid var(--azul-claro); object-fit: cover;">
+                <h2 style="margin: 10px 0 0;">Vanessa Silva</h2>
+                <p style="font-size: 0.8rem; opacity: 0.5;">vanessa@email.com</p>
+            </div>
+
+            <div class="menu-list-item" onclick="showScreen('screen-password')">
+                <span><i class="fas fa-lock" style="width: 25px;"></i> Alterar Senha</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="menu-list-item" onclick="showScreen('screen-help')">
+                <span><i class="fas fa-question-circle" style="width: 25px;"></i> Ajuda & Suporte</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="menu-list-item" style="color: #e74c3c;" onclick="location.reload()">
+                <span><i class="fas fa-sign-out-alt" style="width: 25px;"></i> Sair da Conta</span>
+            </div>
+            
+            <img src="mascoteessenciajoi.png" style="width: 60px; margin: 40px auto 0; display: block; opacity: 0.5;">
+        </div>
+
+        <!-- 8. MUDAR SENHA -->
+        <div id="screen-password" class="screen">
+            <div style="display: flex; align-items: center; margin-bottom: 30px;">
+                <i class="fas fa-chevron-left" onclick="showNavScreen('nav-profile')" style="cursor:pointer; color: var(--azul);"></i>
+                <h2 style="flex:1; margin: 0;">Nova Senha</h2>
+            </div>
+            <input type="password" placeholder="Senha Atual">
+            <input type="password" placeholder="Nova Senha">
+            <input type="password" placeholder="Confirmar Nova Senha">
+            <button class="btn" onclick="showScreen('screen-pass-success')">GUARDAR SENHA</button>
+        </div>
+
+        <!-- 9. SUCESSO SENHA -->
+        <div id="screen-pass-success" class="screen full-screen" style="justify-content:center; align-items:center;">
+            <div class="dot dot-yellow" style="width: 150px; height: 150px; top: 20%; left: 10%;"></div>
+            <i class="fas fa-shield-alt" style="font-size: 4rem; color: var(--azul); margin-bottom: 20px;"></i>
+            <h2>Senha Alterada!</h2>
+            <p style="margin-bottom: 30px;">A sua conta está segura.</p>
+            <button class="btn" onclick="showNavScreen('nav-profile')">VOLTAR AO PERFIL</button>
+        </div>
+
+        <!-- 10. AJUDA E INFORMAÇÃO -->
+        <div id="screen-help" class="screen">
+            <div style="display: flex; align-items: center; margin-bottom: 30px;">
+                <i class="fas fa-chevron-left" onclick="showNavScreen('nav-profile')" style="cursor:pointer; color: var(--azul);"></i>
+                <h2 style="flex:1; margin: 0;">Ajuda</h2>
+            </div>
+            <p style="font-size: 0.9rem; margin-bottom: 20px;">Precisa de informações adicionais? Estamos aqui para ajudar!</p>
+            
+            <div style="background: var(--cinza); padding: 20px; border-radius: 20px; margin-bottom: 20px;">
+                <p style="font-size: 0.8rem; margin-bottom: 10px;"><b>Contactos Diretos:</b></p>
+                <p style="font-size: 0.8rem;"><i class="fab fa-whatsapp"></i> 964 583 416</p>
+                <p style="font-size: 0.8rem; margin-top: 5px;"><i class="far fa-envelope"></i> geral@essencia.pt</p>
+            </div>
+
+            <h3 style="font-family: 'Sniglet'; font-size: 1rem; margin-bottom: 15px;">Dúvidas Frequentes:</h3>
+            <div style="font-size: 0.75rem; background: var(--azul-claro); padding: 15px; border-radius: 15px; margin-bottom: 10px;">
+                <b>Como descarrego as fotos?</b><br>Vá à Galeria, selecione as fotos e clique em Transferir.
+            </div>
+            <div style="font-size: 0.75rem; background: var(--azul-claro); padding: 15px; border-radius: 15px; margin-bottom: 10px;">
+                <b>Onde vejo os meus vídeos?</b><br>Os mini-vídeos estão incluídos na pasta de transferência final.
+            </div>
+            
+            <button class="btn btn-help" style="margin-top: 20px;">FALAR NO WHATSAPP</button>
+        </div>
+
+        <!-- BOTTOM NAV -->
+        <nav id="bottom-nav">
+            <div class="nav-item active" id="nav-home" onclick="showNavScreen('nav-home')">
+                <i class="fas fa-home"></i><span>Início</span>
+            </div>
+            <div class="nav-item" id="nav-gallery" onclick="showNavScreen('nav-gallery')">
+                <i class="fas fa-images"></i><span>Galeria</span>
+            </div>
+            <div class="nav-item" id="nav-profile" onclick="showNavScreen('nav-profile')">
+                <i class="fas fa-user-circle"></i><span>Perfil</span>
+            </div>
+        </nav>
+
+    </div>
+
+    <script>
+        function login() {
+            gsap.to("#screen-login", { opacity: 0, duration: 0.4, onComplete: () => {
+                document.getElementById('screen-login').classList.remove('active');
+                document.getElementById('screen-home').classList.add('active');
+                document.getElementById('bottom-nav').style.display = 'flex';
+                gsap.from("#screen-home", { opacity: 0, y: 20 });
+            }});
+        }
+
+        function showScreen(id) {
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(id);
+            target.classList.add('active');
+            
+            // Se for um ecrã de sucesso ou login, esconde a nav
+            if(id === 'screen-success' || id === 'screen-pass-success' || id === 'screen-login') {
+                document.getElementById('bottom-nav').style.display = 'none';
+            } else {
+                document.getElementById('bottom-nav').style.display = 'flex';
+            }
+
+            gsap.fromTo(target, { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.4 });
+        }
+
+        function showNavScreen(navId) {
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.getElementById(navId).classList.add('active');
+            
+            if(navId === 'nav-home') showScreen('screen-home');
+            if(navId === 'nav-gallery') showScreen('screen-gallery');
+            if(navId === 'nav-profile') showScreen('screen-profile');
+        }
+
+        // Animação das bolinhas (Efeito flutuante)
+        function animateDots() {
+            gsap.to(".dot", {
+                y: "random(-20, 20)", x: "random(-15, 15)",
+                duration: "random(4, 6)", repeat: -1, yoyo: true, ease: "sine.inOut"
+            });
+        }
+        window.onload = animateDots;
+    </script>
+</body>
+</html>
